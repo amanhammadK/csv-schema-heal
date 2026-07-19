@@ -1,12 +1,34 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { processItem } from "./core.js";
-const server = new Server({ name: "server", version: "1.0.0" }, { capabilities: { tools: {} } });
-server.setRequestHandler("tools/list", async () => ({
-  tools: [{ name: "process", description: "Process input", inputSchema: { type: "object", properties: { input: { type: "string" } }, required: ["input"] } }]
+import { z } from "zod";
+import { run } from "./agent.js";
+
+export const server = new Server(
+  { name: "data-cleaner-agent", version: "1.0.0" },
+  { capabilities: { tools: {} } }
+);
+
+server.setRequestHandler("list_tools", async () => ({
+  tools: [
+    {
+      name: "clean_data",
+      description: "Clean a dataset: dedupe, normalize fields, drop invalid rows",
+      inputSchema: {
+        type: "object",
+        properties: {
+          data: { type: "string", description: "JSON array of records as a string" },
+          rules: { type: "string", description: "Optional cleaning rules" },
+        },
+        required: ["data"],
+      },
+    },
+  ],
 }));
-server.setRequestHandler("tools/call", async (req) => {
-  const { name, arguments: args } = req.params;
-  if (name === "process") return { content: [{ type: "text", text: JSON.stringify(await processItem(args.input)) }] };
-  throw new Error("Unknown tool: " + name);
+
+server.setRequestHandler("call_tool", async (request) => {
+  const { name, arguments: args } = request.params;
+  if (name === "clean_data") {
+    const result = await run(args);
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  }
+  throw new Error("Unknown tool");
 });
-export { server };
