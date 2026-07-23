@@ -1,2 +1,6 @@
-langchain\nlangchain-openai\npython-dotenv\nduckduckgo-search\nwikipedia\n
+langchain
+langchain-openai
+python-dotenv
+duckduckgo-search
+wikipedia
 pytest
