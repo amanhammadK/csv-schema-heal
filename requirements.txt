@@ -1,6 +1,0 @@
-langchain
-langchain-openai
-python-dotenv
-duckduckgo-search
-wikipedia
-pytest
